@@ -33,54 +33,47 @@ jobs:
 
       - name: Extract tag name
         id: tag
-        run: echo "TAG=${{ github.ref_name }}" >> $GITHUB_OUTPUT
+        run: |
+          echo "TAG=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
+          echo "TAG_VERSION=${GITHUB_REF_NAME#*-v}" >> "$GITHUB_OUTPUT"
 
-      - name: Build and push Backend Docker image
+      # Build into the local daemon first: the SBOM goes to DependencyTrack before anything
+      # is pushed.
+      - name: Build Backend Docker image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: ./src/backend
           file: ./src/backend/Dockerfile.secured
-          push: true
           secrets: |
             nexus_username=${{ secrets.NEXUS_USERNAME }}
             nexus_password=${{ secrets.NEXUS_PASSWORD }}
+          load: true
+          tags: local/backend:ci
+
+      # Must succeed: an image that isn't tracked in DependencyTrack is not pushed.
+      - name: SBOM to DependencyTrack
+        uses: milanoid-labs/actions/dependencytrack-sbom@ACTION_SHA # v1
+        with:
+          target: local/backend:ci
+          project-name: study-app-api
+          project-version: ${{ steps.tag.outputs.TAG_VERSION }}
+          parent-name: devops-study-app
+          api-key: ${{ secrets.DEPENDENCYTRACK_API_KEY }}
+
+      # Same inputs as the build above, so every layer comes from the builder cache.
+      - name: Push Backend Docker image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ./src/backend
+          file: ./src/backend/Dockerfile.secured
+          secrets: |
+            nexus_username=${{ secrets.NEXUS_USERNAME }}
+            nexus_password=${{ secrets.NEXUS_PASSWORD }}
+          push: true
           tags: |
             ${{ env.REGISTRY }}/${{ env.BACKEND_IMAGE_NAME }}:${{ steps.tag.outputs.TAG }}
             ${{ env.REGISTRY }}/${{ env.BACKEND_IMAGE_NAME }}:latest
 
-      # Monitor the released image in DependencyTrack. The version projects are created
-      # under the devops-study-app parent (managed in milanoid-labs/dependencytrack-config-terraform).
-      - name: Generate SBOM
-        continue-on-error: true
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          image-ref: ${{ env.REGISTRY }}/${{ env.BACKEND_IMAGE_NAME }}:${{ steps.tag.outputs.TAG }}
-          format: cyclonedx
-          output: sbom.cdx.json
-        env:
-          TRIVY_USERNAME: ${{ github.actor }}
-          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
-
-      # Must not block a release if DependencyTrack is down.
-      - name: Upload SBOM to DependencyTrack
-        continue-on-error: true
-        env:
-          TAG: ${{ steps.tag.outputs.TAG }}
-          DT_API_KEY: ${{ secrets.DEPENDENCYTRACK_API_KEY }}
-        run: |
-          DT=http://dependencytrack.milanoid.net/api/v1
-          NEW_UUID=$(curl -fsS -X POST $DT/bom \
-            -H "X-Api-Key: $DT_API_KEY" \
-            -F projectName=study-app-api -F projectVersion="${TAG#backend-v}" \
-            -F parentName=devops-study-app -F autoCreate=true -F isLatest=true \
-            -F bom=@sbom.cdx.json | jq -r .projectUuid)
-          # Only the latest release should count in the metrics: mark the older versions inactive.
-          curl -fsS -H "X-Api-Key: $DT_API_KEY" "$DT/project?name=study-app-api&excludeInactive=true&pageSize=500" \
-            | jq -r --arg new "$NEW_UUID" '.[] | select(.name == "study-app-api" and .uuid != $new) | .uuid' \
-            | while read -r uuid; do
-                curl -fsS -X PATCH "$DT/project/$uuid" -H "X-Api-Key: $DT_API_KEY" \
-                  -H "Content-Type: application/json" -d '{"active": false}'
-              done
     outputs:
       tag: ${{ steps.tag.outputs.TAG }}
       app: backend
@@ -108,54 +101,47 @@ jobs:
 
       - name: Extract tag name
         id: tag
-        run: echo "TAG=${{ github.ref_name }}" >> $GITHUB_OUTPUT
+        run: |
+          echo "TAG=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
+          echo "TAG_VERSION=${GITHUB_REF_NAME#*-v}" >> "$GITHUB_OUTPUT"
 
-      - name: Build and push Frontend Docker image
+      # Build into the local daemon first: the SBOM goes to DependencyTrack before anything
+      # is pushed.
+      - name: Build Frontend Docker image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: ./src/frontend
           file: ./src/frontend/Dockerfile.secured
-          push: true
           secrets: |
             nexus_username=${{ secrets.NEXUS_USERNAME }}
             nexus_password=${{ secrets.NEXUS_PASSWORD }}
+          load: true
+          tags: local/frontend:ci
+
+      # Must succeed: an image that isn't tracked in DependencyTrack is not pushed.
+      - name: SBOM to DependencyTrack
+        uses: milanoid-labs/actions/dependencytrack-sbom@ACTION_SHA # v1
+        with:
+          target: local/frontend:ci
+          project-name: study-app-web
+          project-version: ${{ steps.tag.outputs.TAG_VERSION }}
+          parent-name: devops-study-app
+          api-key: ${{ secrets.DEPENDENCYTRACK_API_KEY }}
+
+      # Same inputs as the build above, so every layer comes from the builder cache.
+      - name: Push Frontend Docker image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ./src/frontend
+          file: ./src/frontend/Dockerfile.secured
+          secrets: |
+            nexus_username=${{ secrets.NEXUS_USERNAME }}
+            nexus_password=${{ secrets.NEXUS_PASSWORD }}
+          push: true
           tags: |
             ${{ env.REGISTRY }}/${{ env.FRONTEND_IMAGE_NAME }}:${{ steps.tag.outputs.TAG }}
             ${{ env.REGISTRY }}/${{ env.FRONTEND_IMAGE_NAME }}:latest
 
-      # Monitor the released image in DependencyTrack. The version projects are created
-      # under the devops-study-app parent (managed in milanoid-labs/dependencytrack-config-terraform).
-      - name: Generate SBOM
-        continue-on-error: true
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          image-ref: ${{ env.REGISTRY }}/${{ env.FRONTEND_IMAGE_NAME }}:${{ steps.tag.outputs.TAG }}
-          format: cyclonedx
-          output: sbom.cdx.json
-        env:
-          TRIVY_USERNAME: ${{ github.actor }}
-          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
-
-      # Must not block a release if DependencyTrack is down.
-      - name: Upload SBOM to DependencyTrack
-        continue-on-error: true
-        env:
-          TAG: ${{ steps.tag.outputs.TAG }}
-          DT_API_KEY: ${{ secrets.DEPENDENCYTRACK_API_KEY }}
-        run: |
-          DT=http://dependencytrack.milanoid.net/api/v1
-          NEW_UUID=$(curl -fsS -X POST $DT/bom \
-            -H "X-Api-Key: $DT_API_KEY" \
-            -F projectName=study-app-web -F projectVersion="${TAG#frontend-v}" \
-            -F parentName=devops-study-app -F autoCreate=true -F isLatest=true \
-            -F bom=@sbom.cdx.json | jq -r .projectUuid)
-          # Only the latest release should count in the metrics: mark the older versions inactive.
-          curl -fsS -H "X-Api-Key: $DT_API_KEY" "$DT/project?name=study-app-web&excludeInactive=true&pageSize=500" \
-            | jq -r --arg new "$NEW_UUID" '.[] | select(.name == "study-app-web" and .uuid != $new) | .uuid' \
-            | while read -r uuid; do
-                curl -fsS -X PATCH "$DT/project/$uuid" -H "X-Api-Key: $DT_API_KEY" \
-                  -H "Content-Type: application/json" -d '{"active": false}'
-              done
     outputs:
       tag: ${{ steps.tag.outputs.TAG }}
       app: frontend
