@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.31](https://github.com/milanoid-labs/devops-study-app/compare/backend-v0.2.30...backend-v0.2.31) (2026-12-11)
+
+
+### Bug Fixes
+
+* **deps:** update ghcr.io/astral-sh/uv docker tag to v0.13.14 ([#195](https://github.com/milanoid-labs/devops-study-app/issues/195)) ([3727c06](https://github.com/milanoid-labs/devops-study-app/commit/3727c062c4f1db34f53e60cb8368810647e823e2))
+
 ## [0.2.30](https://github.com/milanoid-labs/devops-study-app/compare/backend-v0.2.29...backend-v0.2.30) (2026-12-09)
 
 
