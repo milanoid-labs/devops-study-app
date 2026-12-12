@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.32](https://github.com/milanoid-labs/devops-study-app/compare/backend-v0.2.31...backend-v0.2.32) (2026-12-12)
+
+
+### Bug Fixes
+
+* **deps:** update python:3.14-alpine docker digest to fc403c2 ([#199](https://github.com/milanoid-labs/devops-study-app/issues/199)) ([ee6890c](https://github.com/milanoid-labs/devops-study-app/commit/ee6890c9bbc53f4a117f5f79a482d8c8365f3132))
+
 ## [0.2.31](https://github.com/milanoid-labs/devops-study-app/compare/backend-v0.2.30...backend-v0.2.31) (2026-12-11)
 
 
