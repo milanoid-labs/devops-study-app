@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.34](https://github.com/milanoid-labs/devops-study-app/compare/backend-v0.2.33...backend-v0.2.34) (2026-12-14)
+
+
+### Bug Fixes
+
+* drop the unused system pip from runtime images; refresh uv.lock weekly ([#204](https://github.com/milanoid-labs/devops-study-app/issues/204)) ([4ebf3f8](https://github.com/milanoid-labs/devops-study-app/commit/4ebf3f8362b450e4d94f24ef691afd24eb9f619c))
+
 ## [0.2.33](https://github.com/milanoid-labs/devops-study-app/compare/backend-v0.2.32...backend-v0.2.33) (2026-12-13)
 
 

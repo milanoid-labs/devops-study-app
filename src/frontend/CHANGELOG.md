@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.33](https://github.com/milanoid-labs/devops-study-app/compare/frontend-v0.1.32...frontend-v0.1.33) (2026-12-14)
+
+
+### Bug Fixes
+
+* drop the unused system pip from runtime images; refresh uv.lock weekly ([#204](https://github.com/milanoid-labs/devops-study-app/issues/204)) ([4ebf3f8](https://github.com/milanoid-labs/devops-study-app/commit/4ebf3f8362b450e4d94f24ef691afd24eb9f619c))
+
 ## [0.1.32](https://github.com/milanoid-labs/devops-study-app/compare/frontend-v0.1.31...frontend-v0.1.32) (2026-12-13)
 
 
