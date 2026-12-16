@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.37](https://github.com/milanoid-labs/devops-study-app/compare/backend-v0.2.36...backend-v0.2.37) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** update python:3.14-alpine docker digest to 967de26 ([#211](https://github.com/milanoid-labs/devops-study-app/issues/211)) ([d3e3ae9](https://github.com/milanoid-labs/devops-study-app/commit/d3e3ae999c50562f338028334c059b8934f2a80b))
+
 ## [0.2.36](https://github.com/milanoid-labs/devops-study-app/compare/backend-v0.2.35...backend-v0.2.36) (2026-12-15)
 
 
