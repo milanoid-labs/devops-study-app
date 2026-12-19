@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.40](https://github.com/milanoid-labs/devops-study-app/compare/frontend-v0.1.39...frontend-v0.1.40) (2026-12-19)
+
+
+### Bug Fixes
+
+* **deps:** update python:3.14-alpine docker digest to 9d944bb ([#221](https://github.com/milanoid-labs/devops-study-app/issues/221)) ([9fad076](https://github.com/milanoid-labs/devops-study-app/commit/9fad076df5ad34675a966a11a244e59082c542a7))
+
 ## [0.1.39](https://github.com/milanoid-labs/devops-study-app/compare/frontend-v0.1.38...frontend-v0.1.39) (2026-12-18)
 
 
