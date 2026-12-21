@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.41](https://github.com/milanoid-labs/devops-study-app/compare/frontend-v0.1.40...frontend-v0.1.41) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([#226](https://github.com/milanoid-labs/devops-study-app/issues/226)) ([141abf8](https://github.com/milanoid-labs/devops-study-app/commit/141abf8d4d01c20a7db3c880c97d805db7d39ba6))
+
 ## [0.1.40](https://github.com/milanoid-labs/devops-study-app/compare/frontend-v0.1.39...frontend-v0.1.40) (2026-12-19)
 
 
