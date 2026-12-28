@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.42](https://github.com/milanoid-labs/devops-study-app/compare/backend-v0.2.41...backend-v0.2.42) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([#228](https://github.com/milanoid-labs/devops-study-app/issues/228)) ([1ce11db](https://github.com/milanoid-labs/devops-study-app/commit/1ce11db5e6ce86dab7f5f26449688f7764ed726e))
+
 ## [0.2.41](https://github.com/milanoid-labs/devops-study-app/compare/backend-v0.2.40...backend-v0.2.41) (2026-12-21)
 
 
